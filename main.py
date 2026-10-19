@@ -1,3 +1,82 @@
-print("Smart Support Classifier")
-print("Bachelor Thesis Project")
-print("Python setup completed successfully!")
+import pandas as pd
+
+# Leximi i të dhënave nga fajlli CSV
+data = pd.read_csv("data/tickets.csv")
+
+# Shfaqja e pesë rreshtave të parë
+print(data.head())
+
+# Numri i kërkesave për secilën kategori
+print("\nNumri i kërkesave sipas kategorive:")
+print(data["category"].value_counts())
+
+# Importimi i funksionit për pastrimin e tekstit
+from src.preprocessing import clean_text
+
+# Testimi i funksionit
+test_text = "ERROR! Cannot LOGIN to my Account #123"
+
+print("\nTeksti origjinal:", test_text)
+print("Teksti i pastruar:", clean_text(test_text))
+
+# Pastrimi i të gjitha kërkesave teknike
+data["clean_text"] = data["text"].apply(clean_text)
+
+# Shfaqja e tekstit origjinal dhe të pastruar
+print("\nKërkesat pas pastrimit:")
+print(data[["text", "clean_text"]].head())
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+# Krijimi i objektit TF-IDF
+vectorizer = TfidfVectorizer()
+
+# Shndërrimi i teksteve të pastruara në vlera numerike
+X = vectorizer.fit_transform(data["clean_text"])
+
+# Shfaqja e dimensioneve të të dhënave
+print("\nDimensionet e TF-IDF:", X.shape)
+
+# Përcaktimi i kategorive që modeli duhet të mësojë
+y = data["category"]
+
+# Shfaqja e kategorive
+print("\nKategoritë për trajnim:")
+print(y)
+
+from sklearn.naive_bayes import MultinomialNB
+
+# Krijimi i modelit Naive Bayes
+model = MultinomialNB()
+
+# Trajnimi i modelit me të dhënat tona
+model.fit(X, y)
+
+# Konfirmimi i trajnimit
+print("\nModeli Naive Bayes u trajnua me sukses!")
+
+# Kërkesë e re për mbështetje teknike
+new_ticket = "My internet connection is very slow"
+
+# Pastrimi i tekstit të ri
+cleaned_ticket = clean_text(new_ticket)
+
+# Shndërrimi i tekstit në vlera numerike me TF-IDF
+ticket_vector = vectorizer.transform([cleaned_ticket])
+
+# Parashikimi i kategorisë nga modeli
+prediction = model.predict(ticket_vector)
+
+# Shfaqja e rezultatit
+print("\nKërkesa e re:", new_ticket)
+print("Kategoria e parashikuar:", prediction[0])
+
+import joblib
+
+# Ruajtja e modelit të trajnuar
+joblib.dump(model, "models/naive_bayes_model.pkl")
+
+# Ruajtja e TF-IDF për përpunimin e kërkesave të reja
+joblib.dump(vectorizer, "models/tfidf_vectorizer.pkl")
+
+print("\nModeli dhe TF-IDF u ruajtën me sukses!")

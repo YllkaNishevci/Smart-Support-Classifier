@@ -1,0 +1,13 @@
+text,category
+"Cannot log in to my account",Login Issue
+"My password is not working",Login Issue
+"Account is locked after multiple attempts",Login Issue
+"Application crashes when opening",Software Issue
+"The software freezes during startup",Software Issue
+"Getting an error when launching the application",Software Issue
+"Internet connection keeps dropping",Network Issue
+"Unable to connect to the VPN",Network Issue
+"Network is very slow today",Network Issue
+"Need access to a new project",Access Request
+"Please grant me permission to view documents",Access Request
+"Requesting access to the application",Access Request
