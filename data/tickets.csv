@@ -11,3 +11,28 @@ text,category
 "Need access to a new project",Access Request
 "Please grant me permission to view documents",Access Request
 "Requesting access to the application",Access Request
+"My internet connection is not working",Network Issue
+"The network connection is not working",Network Issue
+"Internet is disconnected",Network Issue
+"I cannot access the internet",Network Issue
+"My WiFi connection keeps failing",Network Issue
+I forgot my account password,Login Issue
+I cannot sign in with my username,Login Issue
+My account keeps getting locked,Login Issue
+The login page is not accepting my credentials,Login Issue
+I receive an authentication error when signing in,Login Issue
+I forgot my account password,Login Issue
+I cannot sign in with my username,Login Issue
+My account keeps getting locked,Login Issue
+The login page is not accepting my credentials,Login Issue
+I receive an authentication error when signing in,Login Issue
+The application crashes every time I open it,Software Issue
+The program stops responding after a few minutes,Software Issue
+I cannot install the latest software update,Software Issue
+The application displays an error when saving files,Software Issue
+The software closes unexpectedly during operation,Software Issue
+I need permission to access the shared folder,Access Request
+Please grant me access to the company database,Access Request
+I would like to request access to the reporting dashboard,Access Request
+My manager approved access to the new application,Access Request
+Please assign me the required permissions for this project,Access Request

@@ -56,7 +56,7 @@ model.fit(X, y)
 print("\nModeli Naive Bayes u trajnua me sukses!")
 
 # Kërkesë e re për mbështetje teknike
-new_ticket = "My internet connection is very slow"
+new_ticket = "The office WiFi is extremely slow and keeps disconnecting"
 
 # Pastrimi i tekstit të ri
 cleaned_ticket = clean_text(new_ticket)
@@ -80,3 +80,31 @@ joblib.dump(model, "models/naive_bayes_model.pkl")
 joblib.dump(vectorizer, "models/tfidf_vectorizer.pkl")
 
 print("\nModeli dhe TF-IDF u ruajtën me sukses!")
+
+# Shfaqja e fjalëve që njeh TF-IDF
+print("\nFjalët e njohura nga TF-IDF:")
+print(vectorizer.get_feature_names_out())
+
+# Kontrollimi i dataset-it të zgjeruar
+print("\n--- Kontrollimi i dataset-it ---")
+
+# Numri total i kërkesave
+print("Numri total i kërkesave:", len(data))
+
+# Numri i kërkesave për secilën kategori
+print("\nShpërndarja sipas kategorive:")
+print(data["category"].value_counts())
+
+# Kontrollimi i vlerave që mungojnë
+print("\nVlerat që mungojnë:")
+print(data[["text", "category"]].isnull().sum())
+
+# Kontrollimi i kërkesave të dyfishuara
+print("\nKërkesa të dyfishuara:")
+print(data.duplicated(subset=["text"]).sum())
+
+# Identifikimi i kërkesave të dyfishuara
+duplicates = data[data.duplicated(subset=["text"], keep=False)]
+
+print("\n--- Kërkesat e dyfishuara ---")
+print(duplicates[["text", "category"]].to_string(index=False))
