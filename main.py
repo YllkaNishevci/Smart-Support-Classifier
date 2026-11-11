@@ -108,3 +108,22 @@ duplicates = data[data.duplicated(subset=["text"], keep=False)]
 
 print("\n--- Kërkesat e dyfishuara ---")
 print(duplicates[["text", "category"]].to_string(index=False))
+
+# FAZA 13 - Largimi i kërkesave të dyfishuara
+
+print("\n--- Pastrimi i dataset-it ---")
+
+# Largimi i kërkesave të dyfishuara
+data = data.drop_duplicates(subset=["text"], keep="first")
+
+# Ruajtja e dataset-it të pastruar
+data[["text", "category"]].to_csv("data/tickets.csv", index=False)
+
+# Kontrollimi i rezultateve
+print("Numri total i kërkesave:", len(data))
+
+print("\nShpërndarja sipas kategorive:")
+print(data["category"].value_counts())
+
+print("\nKërkesa të dyfishuara:")
+print(data.duplicated(subset=["text"]).sum())

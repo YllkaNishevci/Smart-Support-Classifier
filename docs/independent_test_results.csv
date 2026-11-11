@@ -1,0 +1,13 @@
+Ticket,Category,Predicted Category,Correct
+My account was disabled and I cannot sign in,Login Issue,Login Issue,True
+The password reset link is not working,Login Issue,Login Issue,True
+Authentication fails after entering my credentials,Login Issue,Login Issue,True
+I receive an error when opening the application,Software Issue,Software Issue,True
+The program freezes when exporting a report,Software Issue,Software Issue,True
+The application closes unexpectedly during startup,Software Issue,Software Issue,True
+My workstation cannot reach the company network,Network Issue,Network Issue,True
+The VPN connection drops every few minutes,Network Issue,Network Issue,True
+DNS resolution is failing on my computer,Network Issue,Login Issue,False
+Please provide permission to view the finance folder,Access Request,Access Request,True
+I need authorization to use the reporting dashboard,Access Request,Access Request,True
+Grant my account access to the shared drive,Access Request,Access Request,True

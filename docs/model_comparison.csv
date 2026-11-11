@@ -1,3 +1,26 @@
-Modeli,Accuracy,Macro Precision,Macro Recall,Macro F1-Score
-Logistic Regression,0.4,0.25,0.375,0.29166666666666663
-Naive Bayes,0.4,0.1,0.25,0.14285714285714285
+Ticket,Actual Category,Original Prediction,Improved Prediction
+I cannot ping the default gateway from my workstation,Network Issue,Network Issue,Network Issue
+The software update fails during installation,Software Issue,Software Issue,Software Issue
+My laptop cannot obtain an IP address from DHCP,Network Issue,Login Issue,Network Issue
+I am unable to log in after changing my password,Login Issue,Login Issue,Login Issue
+I would like to request access to the internal knowledge base,Access Request,Access Request,Access Request
+I need permission to access the archived project files,Access Request,Access Request,Access Request
+I cannot access the internet,Network Issue,Network Issue,Network Issue
+Unable to connect to the VPN,Network Issue,Access Request,Access Request
+Please assign me the required permissions for this project,Access Request,Access Request,Access Request
+The DNS server is not resolving internal domain names,Network Issue,Network Issue,Network Issue
+I cannot launch the software after the latest update,Software Issue,Software Issue,Software Issue
+I am not receiving the verification code for my account,Login Issue,Login Issue,Login Issue
+The program crashes whenever I upload a file,Software Issue,Software Issue,Software Issue
+The application crashes every time I open it,Software Issue,Software Issue,Software Issue
+My manager approved access to the new application,Access Request,Access Request,Access Request
+My login session expires immediately after authentication,Login Issue,Login Issue,Login Issue
+My WiFi connection keeps failing,Network Issue,Network Issue,Network Issue
+The network firewall is blocking traffic to an internal server,Network Issue,Network Issue,Network Issue
+Can you enable access to the company's cloud storage platform,Access Request,Access Request,Access Request
+I cannot sign in because my account is temporarily suspended,Login Issue,Login Issue,Login Issue
+I cannot access my profile because my credentials are rejected,Login Issue,Login Issue,Login Issue
+The application displays a blank screen after startup,Software Issue,Software Issue,Software Issue
+The software freezes during startup,Software Issue,Software Issue,Software Issue
+I cannot complete the two factor authentication process,Login Issue,Login Issue,Login Issue
+I would like to request administrator privileges for my account,Access Request,Access Request,Access Request

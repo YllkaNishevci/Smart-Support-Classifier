@@ -288,3 +288,120 @@ comparison.to_csv(
 )
 
 print("\nRezultatet krahasuese u ruajtën me sukses!")
+
+# FAZA 13 - Analiza e klasifikimeve të gabuara
+
+error_analysis = pd.DataFrame({
+    "Teksti origjinal": data.loc[y_test.index, "text"].values,
+    "Kategoria reale": y_test.values,
+    "Parashikimi": y_pred
+})
+
+errors = error_analysis[
+    error_analysis["Kategoria reale"] != error_analysis["Parashikimi"]
+]
+
+print("\n--- Analiza e gabimeve ---")
+print(errors.to_string(index=False))
+
+# FAZA 14 - Cross-Validation
+
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+
+print("\n--- Cross-Validation (5-Fold) ---")
+
+cv = StratifiedKFold(
+    n_splits=5,
+    shuffle=True,
+    random_state=42
+)
+
+# Logistic Regression
+lr_pipeline = make_pipeline(
+    TfidfVectorizer(),
+    LogisticRegression(
+        max_iter=1000,
+        class_weight="balanced",
+        random_state=42
+    )
+)
+
+lr_scores = cross_val_score(
+    lr_pipeline,
+    X_train,
+    y_train,
+    cv=cv,
+    scoring="accuracy"
+)
+
+# Naive Bayes
+nb_pipeline = make_pipeline(
+    TfidfVectorizer(),
+    MultinomialNB()
+)
+
+nb_scores = cross_val_score(
+    nb_pipeline,
+    X_train,
+    y_train,
+    cv=cv,
+    scoring="accuracy"
+)
+
+print("Logistic Regression:", lr_scores)
+print("Mesatarja LR:", lr_scores.mean())
+
+print("Naive Bayes:", nb_scores)
+print("Mesatarja NB:", nb_scores.mean())
+
+# FAZA 15 - Ruajtja e rezultateve të Cross-Validation
+
+cv_results = pd.DataFrame({
+    "Fold": [1, 2, 3, 4, 5],
+    "Logistic Regression": lr_scores,
+    "Naive Bayes": nb_scores
+})
+
+cv_results.to_csv(
+    "docs/cross_validation_results.csv",
+    index=False
+)
+
+print("\nRezultatet e Cross-Validation u ruajtën me sukses!")
+
+# FAZA 16 - Testimi me kërkesa të reja
+
+new_tickets = [
+    "My account requires a verification code that never arrives",
+    "The application stops working when I upload documents",
+    "Our office internet connection has frequent packet loss",
+    "Please give me permission to open the finance dashboard"
+]
+
+print("\n--- Testimi me kërkesa të reja ---")
+
+for ticket in new_tickets:
+    cleaned = clean_text(ticket)
+    ticket_vector = vectorizer.transform([cleaned])
+
+    prediction = model.predict(ticket_vector)[0]
+
+    print(f"\nKërkesa: {ticket}")
+    print(f"Kategoria e parashikuar: {prediction}")
+
+    # FAZA 17 - Ruajtja e modelit Logistic Regression
+
+import joblib
+import os
+
+# Krijimi i folderit models nëse nuk ekziston
+os.makedirs("models", exist_ok=True)
+
+# Ruajtja e modelit
+joblib.dump(model, "models/logistic_regression.pkl")
+
+# Ruajtja e TF-IDF
+joblib.dump(vectorizer, "models/tfidf_vectorizer_lr.pkl")
+
+print("\nModeli Logistic Regression dhe TF-IDF u ruajtën me sukses!")
