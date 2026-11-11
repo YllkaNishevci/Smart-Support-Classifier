@@ -1,0 +1,3 @@
+Dataset,Accuracy (%),Macro F1 (%)
+Synthetic Test,96.0,96.15
+Public Test,70.0,62.72
