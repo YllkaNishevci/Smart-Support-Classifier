@@ -7,8 +7,8 @@ from src.preprocessing import clean_text
 
 
 # FAZA 1 - Ngarkimi i modelit dhe TF-IDF
-model = joblib.load("models/logistic_regression.pkl")
-vectorizer = joblib.load("models/tfidf_vectorizer_lr.pkl")
+model = joblib.load("models/logistic_regression_improved.pkl")
+vectorizer = joblib.load("models/tfidf_vectorizer_improved.pkl")
 
 
 # FAZA 2 - Klasifikimi dhe niveli i besueshmerise
