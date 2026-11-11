@@ -1,0 +1,26 @@
+text,category
+I cannot ping the default gateway from my workstation,Network Issue
+The software update fails during installation,Software Issue
+My laptop cannot obtain an IP address from DHCP,Network Issue
+I am unable to log in after changing my password,Login Issue
+I would like to request access to the internal knowledge base,Access Request
+I need permission to access the archived project files,Access Request
+I cannot access the internet,Network Issue
+Unable to connect to the VPN,Network Issue
+Please assign me the required permissions for this project,Access Request
+The DNS server is not resolving internal domain names,Network Issue
+I cannot launch the software after the latest update,Software Issue
+I am not receiving the verification code for my account,Login Issue
+The program crashes whenever I upload a file,Software Issue
+The application crashes every time I open it,Software Issue
+My manager approved access to the new application,Access Request
+My login session expires immediately after authentication,Login Issue
+My WiFi connection keeps failing,Network Issue
+The network firewall is blocking traffic to an internal server,Network Issue
+Can you enable access to the company's cloud storage platform,Access Request
+I cannot sign in because my account is temporarily suspended,Login Issue
+I cannot access my profile because my credentials are rejected,Login Issue
+The application displays a blank screen after startup,Software Issue
+The software freezes during startup,Software Issue
+I cannot complete the two factor authentication process,Login Issue
+I would like to request administrator privileges for my account,Access Request

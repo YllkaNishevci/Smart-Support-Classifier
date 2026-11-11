@@ -1,0 +1,94 @@
+text,category
+Internet connection keeps dropping,Network Issue
+Internet is disconnected,Network Issue
+I cannot establish a stable connection to the remote data center,Network Issue
+My computer loses connectivity whenever I switch between WiFi networks,Network Issue
+I need permission to access the shared folder,Access Request
+The sign in page keeps redirecting me to the login screen,Login Issue
+Can you grant me access to the development environment,Access Request
+My internet connection is not working,Network Issue
+Please enable access to the internal employee portal,Access Request
+My account login fails after enabling single sign on,Login Issue
+The authentication system does not recognize my security key,Login Issue
+I cannot install the latest software update,Software Issue
+I require permission to download files from the shared repository,Access Request
+The application fails to load after restarting my computer,Software Issue
+My account keeps getting locked,Login Issue
+My password reset link has expired,Login Issue
+The system rejects my username even though it is correct,Login Issue
+The wireless connection becomes unstable when multiple devices are connected,Network Issue
+My team requires permission to use the new analytics platform,Access Request
+I need authorization to view confidential project reports,Access Request
+The program becomes unresponsive when processing large files,Software Issue
+Please grant my account access to the testing environment,Access Request
+Please grant me access to the company database,Access Request
+I need read only permissions for the project documents,Access Request
+The login process fails when using my company email address,Login Issue
+The software closes unexpectedly during operation,Software Issue
+I am experiencing packet loss when connecting to remote servers,Network Issue
+The software fails to save my configuration settings,Software Issue
+Network is very slow today,Network Issue
+Account is locked after multiple attempts,Login Issue
+My VPN connection fails when working from home,Network Issue
+The authentication service fails when I try to sign in,Login Issue
+The program displays corrupted characters in exported documents,Software Issue
+Getting an error when launching the application,Software Issue
+I need access to the company shared drive,Access Request
+I would like to request access to the reporting dashboard,Access Request
+The internet connection drops during video meetings,Network Issue
+The network connection is not working,Network Issue
+The program closes automatically when generating reports,Software Issue
+The software interface becomes unresponsive when switching tabs,Software Issue
+Cannot log in to my account,Login Issue
+I receive an authentication error when signing in,Login Issue
+The office network experiences frequent connection interruptions,Network Issue
+The network speed is extremely slow during business hours,Network Issue
+The software installation stops before completing the setup,Software Issue
+The system asks me to log in repeatedly without opening my account,Login Issue
+I receive an invalid session error immediately after signing in,Login Issue
+My account was locked after several failed login attempts,Login Issue
+The office router keeps losing its connection,Network Issue
+The application cannot generate PDF reports correctly,Software Issue
+My authentication app is not generating a valid login code,Login Issue
+Please grant me permission to view documents,Access Request
+The application displays an error when saving files,Software Issue
+The application freezes when I try to export a report,Software Issue
+Please activate my access to the customer management system,Access Request
+I forgot my account password,Login Issue
+The network interface shows a connection but no data is being transmitted,Network Issue
+I cannot access websites because of a network timeout,Network Issue
+The network switch is not forwarding traffic correctly,Network Issue
+Need access to a new project,Access Request
+I receive an error when importing data into the program,Software Issue
+The login page is not accepting my credentials,Login Issue
+I receive an unexpected error when opening a document,Software Issue
+I cannot sign in with my username,Login Issue
+The program stops responding after a few minutes,Software Issue
+Please add my account to the authorized users group,Access Request
+Application crashes when opening,Software Issue
+Please assign me read and write permissions for the shared workspace,Access Request
+Please provide permission to view financial reports,Access Request
+My supervisor approved my request for database access,Access Request
+The application does not synchronize changes between devices,Software Issue
+The application is not displaying saved changes,Software Issue
+I cannot reach the company server from my workstation,Network Issue
+Requesting access to the application,Access Request
+My password is not working,Login Issue
+The internal DNS service is unavailable,Network Issue
+DNS lookup requests are timing out,Network Issue
+The DHCP service is not assigning network addresses,Network Issue
+Devices are unable to receive IP configuration automatically,Network Issue
+The office router is dropping network packets,Network Issue
+Network latency increases during business hours,Network Issue
+The authentication server rejects valid passwords,Login Issue
+My account is locked after repeated sign-in failures,Login Issue
+The login page keeps returning an authentication error,Login Issue
+Multi-factor authentication is failing during sign-in,Login Issue
+The application freezes while processing a report,Software Issue
+The desktop program crashes after an update,Software Issue
+An unexpected error appears when saving a document,Software Issue
+The software stops responding during file import,Software Issue
+Please authorize my account to access the HR portal,Access Request
+I need permission to open the shared project folder,Access Request
+Grant access to the internal reporting system,Access Request
+Please assign the required permissions for the finance dashboard,Access Request
