@@ -1,9 +1,8 @@
 
 import joblib
-import csv
-import os
-from datetime import datetime
+
 from src.preprocessing import clean_text
+from src.history import save_prediction
 
 
 # FAZA 1 - Ngarkimi i modelit dhe TF-IDF
@@ -14,103 +13,99 @@ vectorizer = joblib.load("models/tfidf_vectorizer_improved.pkl")
 # FAZA 2 - Klasifikimi dhe niveli i besueshmerise
 def predict_ticket(ticket):
     cleaned_ticket = clean_text(ticket)
+
+    if not cleaned_ticket.strip():
+        raise ValueError("Kerkesa nuk permban tekst te vlefshem.")
+
     ticket_vector = vectorizer.transform([cleaned_ticket])
 
-    prediction = model.predict(ticket_vector)[0]
     probabilities = model.predict_proba(ticket_vector)[0]
+    prediction = model.classes_[probabilities.argmax()]
+    confidence = max(probabilities) * 100
 
-    # Shfaqja e probabiliteteve per secilen kategori
     print("\nProbabilitetet sipas kategorive:")
 
     for category, probability in zip(model.classes_, probabilities):
         print(f"{category}: {probability * 100:.2f}%")
 
-    confidence = max(probabilities) * 100
-
-    return prediction, confidence
+    return prediction, confidence, probabilities
 
 
 # FAZA 3 - Testimi me kerkesa te reja
-new_tickets = [
-    "I cannot log into my account",
-    "The software crashes when I open a file",
-    "My internet connection keeps disconnecting",
-    "Please grant me access to the shared folder"
-]
+def test_predictions():
+    new_tickets = [
+        "I cannot log into my account",
+        "The software crashes when I open a file",
+        "My internet connection keeps disconnecting",
+        "Please grant me access to the shared folder"
+    ]
 
-print("\n--- Parashikimet e Logistic Regression ---")
+    print("\n--- Parashikimet e Logistic Regression ---")
 
-for ticket in new_tickets:
-    prediction, confidence = predict_ticket(ticket)
+    for ticket in new_tickets:
+        prediction, confidence, probabilities = predict_ticket(ticket)
 
-    print(f"\nKerkesa: {ticket}")
-    print(f"Kategoria: {prediction}")
-    print(f"Niveli i besueshmerise: {confidence:.2f}%")
+        print(f"\nKerkesa: {ticket}")
+        print(f"Kategoria: {prediction}")
+        print(f"Niveli i besueshmerise: {confidence:.2f}%")
 
 
 # FAZA 4 - Klasifikimi interaktiv
-print("\n--- Smart Support Classifier ---")
-print("Shkruaj nje kerkese teknike per klasifikim.")
-print("Shkruaj 'exit' per te perfunduar.\n")
+def interactive_classifier():
+    print("\n--- Smart Support Classifier ---")
+    print("Shkruaj nje kerkese teknike per klasifikim.")
+    print("Shkruaj 'exit' per te perfunduar.\n")
 
-while True:
-    ticket = input("Kerkesa teknike: ").strip()
+    while True:
+        try:
+            ticket = input("Kerkesa teknike: ").strip()
 
-    if ticket.lower() == "exit":
-        print("Programi u perfundua.")
-        break
+        except (KeyboardInterrupt, EOFError):
+            print("\nProgrami u perfundua.")
+            break
 
-    if not ticket:
-        print("Ju lutem shkruani nje kerkese.\n")
-        continue
+        if ticket.lower() == "exit":
+            print("Programi u perfundua.")
+            break
 
-    prediction, confidence = predict_ticket(ticket)
+        # Kontrollimi i kerkeses bosh
+        if not ticket:
+            print("Ju lutem shkruani nje kerkese.\n")
+            continue
 
-    print(f"Kategoria e parashikuar: {prediction}")
-    print(f"Niveli i besueshmerise: {confidence:.2f}%\n")
+        # Kontrollimi i tekstit pas pastrimit
+        if not clean_text(ticket).strip():
+            print("Kerkesa nuk permban tekst te vlefshem.\n")
+            continue
 
-    # FAZA 5 - Paralajmerimi per besueshmeri te ulet
-    if confidence < 50:
-        print("KUJDES: Besueshmeri e ulet!")
-        print("Kjo kerkese duhet te kontrollohet manualisht.\n")
-    else:
-        print("Parashikimi ka kaluar pragun e besueshmerise.\n")
+        # FAZA 5 - Parashikimi
+        prediction, confidence, probabilities = predict_ticket(ticket)
 
-    # FAZA 6 - Ruajtja e historikut te klasifikimeve
-    history_file = "docs/prediction_history.csv"
+        print(f"Kategoria e parashikuar: {prediction}")
+        print(f"Niveli i besueshmerise: {confidence:.2f}%\n")
 
-    file_exists = os.path.exists(history_file)
+        # FAZA 6 - Kontrollimi i besueshmerise
+        if confidence < 50:
+            print("KUJDES: Besueshmeri e ulet!")
+            print("Kjo kerkese duhet te kontrollohet manualisht.\n")
+        else:
+            print("Parashikimi ka kaluar pragun e besueshmerise.\n")
 
-    cleaned_ticket = clean_text(ticket)
-    ticket_vector = vectorizer.transform([cleaned_ticket])
-    probabilities = model.predict_proba(ticket_vector)[0]
+        # FAZA 7 - Ruajtja e historikut
+        try:
+            save_prediction(
+                ticket=ticket,
+                prediction=prediction,
+                confidence=confidence,
+                probabilities=probabilities,
+                classes=model.classes_
+            )
 
-    probability_by_category = dict(zip(model.classes_, probabilities))
+        except OSError as error:
+            print(f"Gabim gjate ruajtjes se historikut: {error}\n")
 
-    with open(history_file, "a", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file)
 
-        if not file_exists:
-            writer.writerow([
-                "Timestamp",
-                "Ticket",
-                "Predicted Category",
-                "Confidence",
-                "Manual Review",
-                "Login Issue Probability",
-                "Software Issue Probability",
-                "Network Issue Probability",
-                "Access Request Probability"
-            ])
-
-        writer.writerow([
-            datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            ticket,
-            prediction,
-            round(confidence, 2),
-            confidence < 50,
-            round(probability_by_category.get("Login Issue", 0) * 100, 2),
-            round(probability_by_category.get("Software Issue", 0) * 100, 2),
-            round(probability_by_category.get("Network Issue", 0) * 100, 2),
-            round(probability_by_category.get("Access Request", 0) * 100, 2)
-        ])
+# FAZA 8 - Ekzekutimi kryesor
+if __name__ == "__main__":
+    test_predictions()
+    interactive_classifier()
