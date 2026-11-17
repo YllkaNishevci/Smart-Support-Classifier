@@ -64,3 +64,33 @@ kerkesave te mbeshtetjes teknike.
 Megjithate, nevojiten me shume te dhena reale,
 te etiketuara dhe te balancuara, per te vleresuar
 me besueshmeri performancen e modelit.
+
+
+## 7. Krahasimi i modelit fillestar dhe modelit te permiresuar
+
+Gjate zhvillimit te projektit jane trajnuar dhe
+vleresuar dy versione te modelit Logistic Regression.
+
+Modeli fillestar eshte trajnuar me 75 kerkesa
+sintetike dhe eshte testuar me 25 kerkesa.
+
+Rezultatet e modelit fillestar:
+- Accuracy: 92.00%
+- Macro F1-score: 91.99%
+
+Pas analizes se gabimeve, grupit te trajnimit
+i jane shtuar 18 kerkesa sintetike.
+
+Modeli i permiresuar eshte trajnuar me 93 kerkesa,
+ndersa grupi origjinal i testimit ka mbetur i njejte.
+
+Rezultatet e modelit te permiresuar:
+- Accuracy: 96.00%
+- Macro F1-score: 96.15%
+
+Permiresimi i Accuracy ishte 4 pike perqindjeje.
+
+Megjithate, kerkesat shtese jane krijuar pas
+analizes se gabimeve te modelit fillestar.
+Prandaj, ky krahasim paraqet progresin gjate
+zhvillimit dhe jo nje vleresim plotesisht te pavarur.
