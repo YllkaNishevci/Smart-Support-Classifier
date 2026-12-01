@@ -1,24 +1,70 @@
 
-# Python virtual environment
+# Python virtual environments
 .venv/
+venv/
+env/
 
-# Python cache
+# Python cache and compiled files
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
+.streamlit/secrets.toml
 
-# Editor settings
+# Editor and IDE settings
 .vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
 
 # Temporary files
 *.log
+*.tmp
+*.temp
+~$*
+
+# Backup files
+*_backup.py
+*_backup.csv
+*.bak
+*.backup
+
+# Executable files
+*.exe
+*.msi
 
 # Public dataset - original files
 data/X_test.csv
 data/y_test.csv
 
+# Local public dataset preparation
+docs/public_candidates.csv
+docs/public_dataset_samples.csv
+docs/public_labeling.csv
+docs/public_review_40.csv
+docs/accepted_labels_review.csv
+
 # Prediction history
 docs/prediction_history.csv
+
+# Local thesis documents
+docs/*.docx
+docs/thesis_draft.md
+
+# Python packaging
+build/
+dist/
+*.egg-info/
