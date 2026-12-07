@@ -1,38 +1,28 @@
 
-import joblib
+"""Ndërfaqja e terminalit për Smart Support Classifier."""
 
-from src.preprocessing import clean_text
+from src.classifier import (
+    predict_ticket,
+    get_categories,
+    requires_manual_review
+)
 from src.history import save_prediction
 
 
-# FAZA 1 - Ngarkimi i modelit dhe TF-IDF
-model = joblib.load("models/logistic_regression_improved.pkl")
-vectorizer = joblib.load("models/tfidf_vectorizer_improved.pkl")
-
-
-# FAZA 2 - Klasifikimi dhe niveli i besueshmerise
-def predict_ticket(ticket):
-    cleaned_ticket = clean_text(ticket)
-
-    if not cleaned_ticket.strip():
-        raise ValueError("Kerkesa nuk permban tekst te vlefshem.")
-
-    ticket_vector = vectorizer.transform([cleaned_ticket])
-
-    probabilities = model.predict_proba(ticket_vector)[0]
-    prediction = model.classes_[probabilities.argmax()]
-    confidence = max(probabilities) * 100
+def display_probabilities(probabilities):
+    """Shfaq probabilitetet për secilën kategori."""
 
     print("\nProbabilitetet sipas kategorive:")
 
-    for category, probability in zip(model.classes_, probabilities):
+    for category, probability in zip(
+        get_categories(), probabilities
+    ):
         print(f"{category}: {probability * 100:.2f}%")
 
-    return prediction, confidence, probabilities
 
-
-# FAZA 3 - Testimi me kerkesa te reja
 def test_predictions():
+    """Demonstron klasifikimin me katër kërkesa shembull."""
+
     new_tickets = [
         "I cannot log into my account",
         "The software crashes when I open a file",
@@ -45,67 +35,70 @@ def test_predictions():
     for ticket in new_tickets:
         prediction, confidence, probabilities = predict_ticket(ticket)
 
-        print(f"\nKerkesa: {ticket}")
+        print(f"\nKërkesa: {ticket}")
         print(f"Kategoria: {prediction}")
-        print(f"Niveli i besueshmerise: {confidence:.2f}%")
+        print(f"Niveli i besueshmërisë: {confidence:.2f}%")
+
+        display_probabilities(probabilities)
 
 
-# FAZA 4 - Klasifikimi interaktiv
 def interactive_classifier():
+    """Mundëson klasifikimin interaktiv përmes terminalit."""
+
     print("\n--- Smart Support Classifier ---")
-    print("Shkruaj nje kerkese teknike per klasifikim.")
-    print("Shkruaj 'exit' per te perfunduar.\n")
+    print("Shkruaj një kërkesë teknike për klasifikim.")
+    print("Shkruaj 'exit' për të përfunduar.\n")
 
     while True:
         try:
-            ticket = input("Kerkesa teknike: ").strip()
+            ticket = input("Kërkesa teknike: ").strip()
 
         except (KeyboardInterrupt, EOFError):
-            print("\nProgrami u perfundua.")
+            print("\nProgrami u përfundua.")
             break
 
         if ticket.lower() == "exit":
-            print("Programi u perfundua.")
+            print("Programi u përfundua.")
             break
 
-        # Kontrollimi i kerkeses bosh
         if not ticket:
-            print("Ju lutem shkruani nje kerkese.\n")
+            print("Ju lutem shkruani një kërkesë.\n")
             continue
 
-        # Kontrollimi i tekstit pas pastrimit
-        if not clean_text(ticket).strip():
-            print("Kerkesa nuk permban tekst te vlefshem.\n")
+        try:
+            prediction, confidence, probabilities = predict_ticket(
+                ticket
+            )
+
+        except ValueError as error:
+            print(f"{error}\n")
             continue
 
-        # FAZA 5 - Parashikimi
-        prediction, confidence, probabilities = predict_ticket(ticket)
+        print(f"\nKategoria e parashikuar: {prediction}")
+        print(f"Niveli i besueshmërisë: {confidence:.2f}%")
 
-        print(f"Kategoria e parashikuar: {prediction}")
-        print(f"Niveli i besueshmerise: {confidence:.2f}%\n")
+        display_probabilities(probabilities)
 
-        # FAZA 6 - Kontrollimi i besueshmerise
-        if confidence < 50:
-            print("KUJDES: Besueshmeri e ulet!")
-            print("Kjo kerkese duhet te kontrollohet manualisht.\n")
+        if requires_manual_review(confidence):
+            print("\nKUJDES: Besueshmëri e ulët!")
+            print("Kërkesa duhet të kontrollohet manualisht.\n")
+
         else:
-            print("Parashikimi ka kaluar pragun e besueshmerise.\n")
+            print("\nParashikimi ka kaluar pragun e besueshmërisë.\n")
 
-        # FAZA 7 - Ruajtja e historikut
         try:
             save_prediction(
                 ticket=ticket,
                 prediction=prediction,
                 confidence=confidence,
                 probabilities=probabilities,
-                classes=model.classes_
+                classes=get_categories()
             )
 
         except OSError as error:
-            print(f"Gabim gjate ruajtjes se historikut: {error}\n")
+            print(f"Gabim gjatë ruajtjes së historikut: {error}\n")
 
 
-# FAZA 8 - Ekzekutimi kryesor
 if __name__ == "__main__":
     test_predictions()
     interactive_classifier()
