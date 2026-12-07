@@ -20,7 +20,7 @@ Projekti është zhvilluar në kuadër të punimit të diplomës Bachelor në Un
 
 ## Teknologjitë
 
-- Python
+- Python 3.12.10
 - Scikit-learn
 - TF-IDF
 - Multinomial Naive Bayes
@@ -32,29 +32,36 @@ Projekti është zhvilluar në kuadër të punimit të diplomës Bachelor në Un
 ## Funksionalitetet
 
 - Klasifikimi automatik i kërkesave teknike.
-- Shfaqja e kategorisë dhe probabiliteteve të modelit.
-- Identifikimi i kërkesave për shqyrtim manual.
-- Ruajtja dhe shfaqja e historikut.
-- Ndërfaqja grafike dhe ndërfaqja CLI.
+- Shfaqja e kategorisë së parashikuar.
+- Shfaqja e probabiliteteve për secilën kategori.
+- Identifikimi i kërkesave që kërkojnë shqyrtim manual.
+- Ruajtja e historikut të klasifikimeve.
+- Shfaqja e përmbajtjes së plotë të kërkesave.
+- Ndërfaqja grafike përmes Streamlit.
+- Ndërfaqja përmes terminalit (CLI).
 
-## Rezultatet
+## Rezultatet eksperimentale
 
-| Modeli | Dataset-i | Accuracy | Macro F1 |
+| Modeli | Dataset-i | Accuracy | Macro F1-score |
 |---|---|---:|---:|
-| Naive Bayes | Sintetik | 92% | 91.99% |
-| Logistic Regression | Sintetik | 92% | 91.99% |
-| Improved Logistic Regression | Sintetik | 96% | 96.15% |
-| Improved Logistic Regression | Publik | 70% | 62.72% |
+| Multinomial Naive Bayes | Sintetik | 92.00% | 91.99% |
+| Logistic Regression | Sintetik | 92.00% | 91.99% |
+| Improved Logistic Regression | Sintetik | 96.00% | 96.15% |
+| Improved Logistic Regression | Publik | 70.00% | 62.72% |
 
-Modeli përfundimtar është trajnuar me 93 kërkesa sintetike dhe është vlerësuar me 25 kërkesa sintetike dhe 20 kërkesa nga një dataset publik.
+Modeli i përmirësuar është trajnuar me 93 kërkesa dhe është vlerësuar me 25 kërkesa sintetike dhe 20 kërkesa nga dataset-i publik.
 
-Rezultati prej 96% nuk përfaqëson një vlerësim plotësisht të pavarur, pasi përmirësimet janë realizuar pas analizimit të gabimeve të modelit fillestar.
+Rezultati prej 96% nuk përfaqëson një vlerësim plotësisht të pavarur, pasi analiza paraprake e gabimeve ka ndikuar në përmirësimin e modelit.
 
 ![Model Performance](docs/final_results_comparison.png)
 
 ## Ndërfaqja e aplikacionit
 
+### Ndërfaqja kryesore
+
 ![Main Interface](docs/screenshots/01-main-interface.png)
+
+### Rezultati i klasifikimit
 
 ![Classification Result](docs/screenshots/02-classification-result.png)
 
@@ -62,6 +69,7 @@ Rezultati prej 96% nuk përfaqëson një vlerësim plotësisht të pavarur, pasi
 
 ```text
 Smart-Support-Classifier/
+│
 ├── data/
 ├── docs/
 ├── experiments/
@@ -71,6 +79,7 @@ Smart-Support-Classifier/
 │   └── evaluation/
 ├── models/
 ├── src/
+│   ├── __init__.py
 │   ├── classifier.py
 │   ├── preprocessing.py
 │   ├── history.py
@@ -84,13 +93,13 @@ Smart-Support-Classifier/
 
 ## Instalimi
 
+Projekti është zhvilluar dhe testuar me Python 3.12.10.
+
 ```powershell
 git clone https://github.com/YllkaNishevci/Smart-Support-Classifier.git
 cd Smart-Support-Classifier
-
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-
 python -m pip install -r requirements.txt
 ```
 
@@ -98,31 +107,63 @@ Repository kërkon qasje të autorizuar nëse është privat.
 
 ## Ekzekutimi
 
-**Ndërfaqja grafike:**
+### Ndërfaqja grafike (GUI)
 
-```bash
+```powershell
 python -m streamlit run app.py
 ```
 
-**Ndërfaqja CLI:**
+### Ndërfaqja përmes terminalit (CLI)
 
-```bash
+```powershell
 python -m src.predict
 ```
 
-**Testet automatike:**
+### Trajnimi i modelit të përmirësuar
 
-```bash
+```powershell
+python -m src.train_improved
+```
+
+## Testimi
+
+```powershell
 python -m unittest discover -s tests -v
 ```
 
-Rezultati i fundit: 10/10 teste të kaluara.
+Rezultati përfundimtar: **10/10 teste të kaluara.**
+
+Instalimi i varësive, testet automatike dhe funksionimi i aplikacionit janë verifikuar edhe në një klon të ri të repository-t nga GitHub.
+
+## Burimi i dataset-it publik
+
+Për testimin me kërkesa reale është përdorur një nëngrup prej 20 kërkesash nga dataset-i publik *Classification of IT Support Tickets*.
+
+- **Autori:** Leonardo Santiago Benitez Pereira
+- **Institucioni:** Federal Institute of Santa Catarina
+- **Viti:** 2022
+- **Platforma:** Zenodo
+- **Versioni:** v2
+- **Licenca:** Creative Commons Attribution 4.0 International (CC BY 4.0)
+- **DOI:** https://doi.org/10.5281/zenodo.7648117
+
+Dataset-i origjinal përmban 2,229 kërkesa të klasifikuara në 7 kategori.
+
+Për nevojat e projektit është realizuar përzgjedhja dhe rietiketimi i kërkesave sipas katër kategorive të sistemit.
+
+Integriteti i skedarëve burimorë `X_test.csv` dhe `y_test.csv` është verifikuar përmes MD5, duke konfirmuar përputhjen me skedarët e publikuar në Zenodo.
+
+Burimi: [Classification of IT Support Tickets](https://zenodo.org/records/7648117)
+
+Licenca: [CC BY 4.0 International](https://creativecommons.org/licenses/by/4.0/)
 
 ## Kufizimet
 
-Projekti përdor kryesisht të dhëna sintetike në gjuhën angleze. Probabilitetet e modelit nuk janë të kalibruara dhe nuk garantojnë saktësinë e parashikimeve.
-
-Dataset-i publik dhe historiku ruhen lokalisht për arsye privatësie. Burimi dhe licenca e dataset-it publik mbeten për verifikim, ndërsa riprodhimi i plotë i testimit publik kërkon fajlla shtesë.
+- Projekti përdor kryesisht të dhëna sintetike në gjuhën angleze.
+- Madhësia e dataset-it të trajnimit dhe testimit është e kufizuar.
+- Probabilitetet e modelit nuk janë të kalibruara dhe nuk garantojnë saktësinë e parashikimeve.
+- Dataset-i publik dhe historiku i klasifikimeve ruhen lokalisht për arsye privatësie.
+- Riprodhimi i plotë i testimit publik kërkon skedarët burimorë dhe nëngrupin e përzgjedhur e të rietiketuar.
 
 ## Dokumentacioni
 
