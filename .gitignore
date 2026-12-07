@@ -68,3 +68,8 @@ docs/thesis_draft.md
 build/
 dist/
 *.egg-info/
+
+# Local public dataset and evaluation files
+data/final_test.csv
+docs/public_test_errors.csv
+docs/public_test_results.csv
