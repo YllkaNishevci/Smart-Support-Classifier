@@ -1,11 +1,21 @@
+from pathlib import Path
 
+import joblib
 import pandas as pd
 import matplotlib.pyplot as plt
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
-from sklearn.model_selection import train_test_split
+
+from sklearn.model_selection import (
+    train_test_split,
+    StratifiedKFold,
+    cross_val_score
+)
+
+from sklearn.pipeline import make_pipeline
+
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -19,389 +29,278 @@ from sklearn.metrics import (
 from src.preprocessing import clean_text
 
 
-# FAZA 1 - Leximi dhe pastrimi i dataset-it
+BASE_DIR = Path(__file__).resolve().parents[2]
 
-data = pd.read_csv("data/tickets.csv")
+DATA_DIR = BASE_DIR / "data"
+MODELS_DIR = BASE_DIR / "models"
+DOCS_DIR = BASE_DIR / "docs"
 
-# Pastrimi i kërkesave teknike
-data["clean_text"] = data["text"].apply(clean_text)
-
-# Përcaktimi i teksteve dhe kategorive
-X = data["clean_text"]
-y = data["category"]
+RANDOM_STATE = 42
+TEST_SIZE = 0.25
 
 
-# FAZA 2 - Ndarja e të dhënave
+def load_dataset():
+    """Leximi dhe parapërpunimi i dataset-it."""
 
-# Ndarja e dataset-it në trajnim dhe testim
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.25,
-    random_state=42,
-    stratify=y
-)
+    data = pd.read_csv(DATA_DIR / "tickets.csv")
 
-print("Kërkesa për trajnim:", X_train.shape[0])
-print("Kërkesa për testim:", X_test.shape[0])
+    data["clean_text"] = data["text"].apply(clean_text)
 
-# Kontrollimi i shpërndarjes së kategorive
-print("\nShpërndarja e kategorive në trajnim:")
-print(y_train.value_counts())
+    return data
 
 
-# FAZA 3 - Shndërrimi i tekstit me TF-IDF
+def create_models():
+    """Inicializimi i algoritmeve të klasifikimit."""
 
-# Krijimi i objektit TF-IDF
-vectorizer = TfidfVectorizer()
-
-# Mësimi i fjalorit vetëm nga të dhënat e trajnimit
-X_train_tfidf = vectorizer.fit_transform(X_train)
-
-# Shndërrimi i të dhënave të testimit
-X_test_tfidf = vectorizer.transform(X_test)
-
-print("\nDimensionet e trajnimit:", X_train_tfidf.shape)
-print("Dimensionet e testimit:", X_test_tfidf.shape)
+    return {
+        "Logistic Regression": LogisticRegression(
+            max_iter=1000,
+            class_weight="balanced",
+            random_state=RANDOM_STATE
+        ),
+        "Naive Bayes": MultinomialNB()
+    }
 
 
-# FAZA 4 - Trajnimi i Logistic Regression
+def calculate_metrics(y_true, y_pred):
+    """Llogaritja e metrikave të performancës."""
 
-# Krijimi i modelit me pesha të balancuara
-model = LogisticRegression(
-    max_iter=1000,
-    class_weight="balanced",
-    random_state=42
-)
-
-# Trajnimi vetëm me të dhënat e trajnimit
-model.fit(X_train_tfidf, y_train)
-
-print("\nModeli Logistic Regression u trajnua me sukses!")
-
-
-# FAZA 5 - Trajnimi i Naive Bayes
-
-# Krijimi i modelit Naive Bayes
-nb_model = MultinomialNB()
-
-# Trajnimi me të njëjtat të dhëna
-nb_model.fit(X_train_tfidf, y_train)
-
-print("Modeli Naive Bayes u trajnua me sukses!")
-
-
-# FAZA 6 - Testimi me një kërkesë të re
-
-new_ticket = "The office WiFi is extremely slow and keeps disconnecting"
-
-# Pastrimi i kërkesës
-cleaned_ticket = clean_text(new_ticket)
-
-# Shndërrimi në vlera numerike
-ticket_vector = vectorizer.transform([cleaned_ticket])
-
-# Parashikimi me të dy algoritmet
-prediction_lr = model.predict(ticket_vector)
-prediction_nb = nb_model.predict(ticket_vector)
-
-print("\nKërkesa:", new_ticket)
-print("Logistic Regression:", prediction_lr[0])
-print("Naive Bayes:", prediction_nb[0])
+    return {
+        "Accuracy": accuracy_score(y_true, y_pred),
+        "Macro Precision": precision_score(
+            y_true,
+            y_pred,
+            average="macro",
+            zero_division=0
+        ),
+        "Macro Recall": recall_score(
+            y_true,
+            y_pred,
+            average="macro",
+            zero_division=0
+        ),
+        "Macro F1-Score": f1_score(
+            y_true,
+            y_pred,
+            average="macro",
+            zero_division=0
+        )
+    }
 
 
-# FAZA 7 - Vlerësimi i modeleve
-
-# Parashikimet mbi të dhënat e testimit
-y_pred = model.predict(X_test_tfidf)
-nb_predictions = nb_model.predict(X_test_tfidf)
-
-# Llogaritja e Accuracy
-accuracy = accuracy_score(y_test, y_pred)
-nb_accuracy = accuracy_score(y_test, nb_predictions)
-
-print("\nKrahasimi i Accuracy:")
-print(f"Logistic Regression: {accuracy * 100:.2f}%")
-print(f"Naive Bayes: {nb_accuracy * 100:.2f}%")
-
-
-# FAZA 8 - Analiza e parashikimeve
-
-# Krahasimi i kategorive reale me ato të parashikuara
-results = pd.DataFrame({
-    "Kategoria reale": y_test.to_numpy(),
-    "Kategoria e parashikuar": y_pred
-})
-
-# Kontrollimi i parashikimeve
-results["Saktë"] = (
-    results["Kategoria reale"] ==
-    results["Kategoria e parashikuar"]
-)
-
-print("\nKrahasimi i parashikimeve - Logistic Regression:")
-print(results.to_string(index=False))
-
-print("\nParashikime të sakta:", results["Saktë"].sum())
-print("Parashikime të gabuara:", (~results["Saktë"]).sum())
-
-
-# FAZA 9 - Raportet e klasifikimit
-
-print("\nRaporti i Logistic Regression:")
-print(classification_report(
-    y_test,
+def save_confusion_matrix(
+    y_true,
     y_pred,
-    zero_division=0
-))
+    labels,
+    model_name,
+    filename
+):
+    """Gjenerimi dhe ruajtja e matricës së konfuzionit."""
 
-print("\nRaporti i Naive Bayes:")
-print(classification_report(
-    y_test,
-    nb_predictions,
-    zero_division=0
-))
-
-
-# FAZA 10 - Confusion Matrix për Logistic Regression
-
-# Renditja e kategorive
-labels = sorted(y.unique())
-
-# Krijimi i matricës
-cm_lr = confusion_matrix(
-    y_test,
-    y_pred,
-    labels=labels
-)
-
-# Përgatitja e grafikut
-display_lr = ConfusionMatrixDisplay(
-    confusion_matrix=cm_lr,
-    display_labels=labels
-)
-
-display_lr.plot(cmap="Blues")
-
-plt.title("Confusion Matrix - Logistic Regression")
-plt.xticks(rotation=45, ha="right")
-plt.tight_layout()
-
-# Ruajtja e grafikut
-plt.savefig(
-    "docs/confusion_matrix_logistic_regression.png",
-    dpi=300
-)
-
-plt.show()
-
-
-# FAZA 11 - Confusion Matrix për Naive Bayes
-
-# Krijimi i matricës
-cm_nb = confusion_matrix(
-    y_test,
-    nb_predictions,
-    labels=labels
-)
-
-# Përgatitja e grafikut
-display_nb = ConfusionMatrixDisplay(
-    confusion_matrix=cm_nb,
-    display_labels=labels
-)
-
-display_nb.plot(cmap="Blues")
-
-plt.title("Confusion Matrix - Naive Bayes")
-plt.xticks(rotation=45, ha="right")
-plt.tight_layout()
-
-# Ruajtja e grafikut
-plt.savefig(
-    "docs/confusion_matrix_naive_bayes.png",
-    dpi=300
-)
-
-plt.show()
-
-
-# FAZA 12 - Krahasimi i metrikave
-
-# Krijimi i tabelës krahasuese
-comparison = pd.DataFrame({
-    "Modeli": ["Logistic Regression", "Naive Bayes"],
-
-    "Accuracy": [
-        accuracy,
-        nb_accuracy
-    ],
-
-    "Macro Precision": [
-        precision_score(
-            y_test, y_pred,
-            average="macro",
-            zero_division=0
-        ),
-        precision_score(
-            y_test, nb_predictions,
-            average="macro",
-            zero_division=0
-        )
-    ],
-
-    "Macro Recall": [
-        recall_score(
-            y_test, y_pred,
-            average="macro",
-            zero_division=0
-        ),
-        recall_score(
-            y_test, nb_predictions,
-            average="macro",
-            zero_division=0
-        )
-    ],
-
-    "Macro F1-Score": [
-        f1_score(
-            y_test, y_pred,
-            average="macro",
-            zero_division=0
-        ),
-        f1_score(
-            y_test, nb_predictions,
-            average="macro",
-            zero_division=0
-        )
-    ]
-})
-
-# Shfaqja e tabelës krahasuese
-print("\nTabela krahasuese e algoritmeve:")
-print(comparison.to_string(index=False))
-
-# Ruajtja e rezultateve në CSV
-comparison.to_csv(
-    "docs/model_comparison.csv",
-    index=False
-)
-
-print("\nRezultatet krahasuese u ruajtën me sukses!")
-
-# FAZA 13 - Analiza e klasifikimeve të gabuara
-
-error_analysis = pd.DataFrame({
-    "Teksti origjinal": data.loc[y_test.index, "text"].values,
-    "Kategoria reale": y_test.values,
-    "Parashikimi": y_pred
-})
-
-errors = error_analysis[
-    error_analysis["Kategoria reale"] != error_analysis["Parashikimi"]
-]
-
-print("\n--- Analiza e gabimeve ---")
-print(errors.to_string(index=False))
-
-# FAZA 14 - Cross-Validation
-
-from sklearn.model_selection import StratifiedKFold, cross_val_score
-from sklearn.pipeline import make_pipeline
-
-print("\n--- Cross-Validation (5-Fold) ---")
-
-cv = StratifiedKFold(
-    n_splits=5,
-    shuffle=True,
-    random_state=42
-)
-
-# Logistic Regression
-lr_pipeline = make_pipeline(
-    TfidfVectorizer(),
-    LogisticRegression(
-        max_iter=1000,
-        class_weight="balanced",
-        random_state=42
+    matrix = confusion_matrix(
+        y_true,
+        y_pred,
+        labels=labels
     )
-)
 
-lr_scores = cross_val_score(
-    lr_pipeline,
-    X_train,
-    y_train,
-    cv=cv,
-    scoring="accuracy"
-)
+    display = ConfusionMatrixDisplay(
+        confusion_matrix=matrix,
+        display_labels=labels
+    )
 
-# Naive Bayes
-nb_pipeline = make_pipeline(
-    TfidfVectorizer(),
-    MultinomialNB()
-)
+    fig, ax = plt.subplots(figsize=(9, 6))
 
-nb_scores = cross_val_score(
-    nb_pipeline,
-    X_train,
-    y_train,
-    cv=cv,
-    scoring="accuracy"
-)
+    display.plot(
+        ax=ax,
+        cmap="Blues",
+        values_format="d"
+    )
 
-print("Logistic Regression:", lr_scores)
-print("Mesatarja LR:", lr_scores.mean())
+    ax.set_title(f"Confusion Matrix - {model_name}")
 
-print("Naive Bayes:", nb_scores)
-print("Mesatarja NB:", nb_scores.mean())
+    plt.xticks(rotation=45, ha="right")
+    plt.tight_layout()
 
-# FAZA 15 - Ruajtja e rezultateve të Cross-Validation
+    fig.savefig(
+        DOCS_DIR / filename,
+        dpi=300
+    )
 
-cv_results = pd.DataFrame({
-    "Fold": [1, 2, 3, 4, 5],
-    "Logistic Regression": lr_scores,
-    "Naive Bayes": nb_scores
-})
+    plt.close(fig)
 
-cv_results.to_csv(
-    "docs/cross_validation_results.csv",
-    index=False
-)
 
-print("\nRezultatet e Cross-Validation u ruajtën me sukses!")
+def run_cross_validation(X_train, y_train):
+    """Vlerësimi i modeleve me 5-Fold Cross-Validation."""
 
-# FAZA 16 - Testimi me kërkesa të reja
+    cv = StratifiedKFold(
+        n_splits=5,
+        shuffle=True,
+        random_state=RANDOM_STATE
+    )
 
-new_tickets = [
-    "My account requires a verification code that never arrives",
-    "The application stops working when I upload documents",
-    "Our office internet connection has frequent packet loss",
-    "Please give me permission to open the finance dashboard"
-]
+    results = {"Fold": list(range(1, 6))}
 
-print("\n--- Testimi me kërkesa të reja ---")
+    for name, model in create_models().items():
 
-for ticket in new_tickets:
-    cleaned = clean_text(ticket)
-    ticket_vector = vectorizer.transform([cleaned])
+        pipeline = make_pipeline(
+            TfidfVectorizer(),
+            model
+        )
 
-    prediction = model.predict(ticket_vector)[0]
+        scores = cross_val_score(
+            pipeline,
+            X_train,
+            y_train,
+            cv=cv,
+            scoring="accuracy"
+        )
 
-    print(f"\nKërkesa: {ticket}")
-    print(f"Kategoria e parashikuar: {prediction}")
+        results[name] = scores
 
-    # FAZA 17 - Ruajtja e modelit Logistic Regression
+        print(f"\n{name}")
+        print(f"Rezultatet: {scores}")
+        print(f"Mesatarja: {scores.mean():.2%}")
 
-import joblib
-import os
+    pd.DataFrame(results).to_csv(
+        DOCS_DIR / "cross_validation_results.csv",
+        index=False
+    )
 
-# Krijimi i folderit models nëse nuk ekziston
-os.makedirs("models", exist_ok=True)
 
-# Ruajtja e modelit
-joblib.dump(model, "models/logistic_regression.pkl")
+def main():
 
-# Ruajtja e TF-IDF
-joblib.dump(vectorizer, "models/tfidf_vectorizer_lr.pkl")
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
-print("\nModeli Logistic Regression dhe TF-IDF u ruajtën me sukses!")
+    # 1. Leximi i dataset-it
+
+    data = load_dataset()
+
+    X = data["clean_text"]
+    y = data["category"]
+
+    # 2. Ndarja e dataset-it
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X,
+        y,
+        test_size=TEST_SIZE,
+        random_state=RANDOM_STATE,
+        stratify=y
+    )
+
+    print("\n--- NDARJA E DATASET-IT ---")
+    print(f"Trajnim: {len(X_train)}")
+    print(f"Testim: {len(X_test)}")
+
+    print("\nShpërndarja e kategorive:")
+    print(y_train.value_counts())
+
+    # 3. Transformimi me TF-IDF
+
+    vectorizer = TfidfVectorizer()
+
+    X_train_tfidf = vectorizer.fit_transform(X_train)
+    X_test_tfidf = vectorizer.transform(X_test)
+
+    print("\nDimensionet TF-IDF:")
+    print(f"Train: {X_train_tfidf.shape}")
+    print(f"Test: {X_test_tfidf.shape}")
+
+    # 4. Trajnimi dhe vlerësimi
+
+    models = create_models()
+    comparison = []
+
+    filenames = {
+        "Logistic Regression":
+            "confusion_matrix_logistic_regression.png",
+        "Naive Bayes":
+            "confusion_matrix_naive_bayes.png"
+    }
+
+    labels = sorted(y.unique())
+
+    for name, model in models.items():
+
+        model.fit(X_train_tfidf, y_train)
+
+        predictions = model.predict(X_test_tfidf)
+
+        metrics = calculate_metrics(
+            y_test,
+            predictions
+        )
+
+        comparison.append({
+            "Model": name,
+            **metrics
+        })
+
+        print(f"\n--- {name} ---")
+
+        for metric, value in metrics.items():
+            print(f"{metric}: {value:.2%}")
+
+        print("\nClassification Report:")
+
+        print(classification_report(
+            y_test,
+            predictions,
+            zero_division=0
+        ))
+
+        save_confusion_matrix(
+            y_test,
+            predictions,
+            labels,
+            name,
+            filenames[name]
+        )
+
+    # 5. Ruajtja e rezultateve fillestare
+
+    comparison_df = pd.DataFrame(comparison)
+
+    comparison_df.to_csv(
+        DOCS_DIR / "baseline_model_comparison.csv",
+        index=False
+    )
+
+    print("\n--- KRAHASIMI I MODELEVE ---")
+    print(comparison_df.to_string(index=False))
+
+    # 6. Cross-Validation
+
+    print("\n--- CROSS-VALIDATION ---")
+
+    run_cross_validation(X_train, y_train)
+
+    # 7. Ruajtja e modeleve
+
+    joblib.dump(
+        models["Logistic Regression"],
+        MODELS_DIR / "logistic_regression.pkl"
+    )
+
+    joblib.dump(
+        vectorizer,
+        MODELS_DIR / "tfidf_vectorizer_lr.pkl"
+    )
+
+    joblib.dump(
+        models["Naive Bayes"],
+        MODELS_DIR / "naive_bayes_model.pkl"
+    )
+
+    joblib.dump(
+        vectorizer,
+        MODELS_DIR / "tfidf_vectorizer.pkl"
+    )
+
+    print("\nModelet u ruajtën me sukses!")
+    print("Trajnimi fillestar përfundoi.")
+
+
+if __name__ == "__main__":
+    main()

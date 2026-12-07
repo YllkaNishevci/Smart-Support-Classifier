@@ -18,8 +18,6 @@ labels = {
     1013: "Software Issue",
 
     859: "Network Issue",
-    11177: "Network Issue",
-
     8733: "Access Request",
     4306: "Access Request",
     714: "Access Request",

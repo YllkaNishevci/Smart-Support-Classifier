@@ -1,50 +1,88 @@
+from pathlib import Path
 
 import pandas as pd
-
-# FAZA 1 - Rezultatet nga testimi i meparshem
-original_accuracy = 96.00
-original_macro_f1 = 96.15
-
-# FAZA 2 - Leximi i rezultateve publike
-df = pd.read_csv("docs/public_test_results.csv")
-
 from sklearn.metrics import accuracy_score, f1_score
 
-public_accuracy = accuracy_score(
-    df["category"],
-    df["predicted_category"]
-) * 100
 
-public_macro_f1 = f1_score(
-    df["category"],
-    df["predicted_category"],
-    average="macro",
-    zero_division=0
-) * 100
+BASE_DIR = Path(__file__).resolve().parents[2]
+DOCS_DIR = BASE_DIR / "docs"
 
-# FAZA 3 - Krijimi i tabeles krahasuese
-comparison = pd.DataFrame({
-    "Dataset": [
-        "Synthetic Test",
-        "Public Test"
-    ],
-    "Accuracy (%)": [
-        original_accuracy,
-        round(public_accuracy, 2)
-    ],
-    "Macro F1 (%)": [
-        original_macro_f1,
-        round(public_macro_f1, 2)
-    ]
-})
 
-# FAZA 4 - Ruajtja e rezultateve
-comparison.to_csv(
-    "docs/final_results_comparison.csv",
-    index=False
-)
+def calculate_metrics(y_true, y_pred):
+    """Llogaritja automatike e metrikave."""
 
-print("\n--- KRAHASIMI I REZULTATEVE ---")
-print(comparison.to_string(index=False))
+    return {
+        "Accuracy (%)": round(
+            accuracy_score(y_true, y_pred) * 100, 2
+        ),
+        "Macro F1 (%)": round(
+            f1_score(
+                y_true,
+                y_pred,
+                average="macro",
+                zero_division=0
+            ) * 100, 2
+        )
+    }
 
-print("\nRezultatet u ruajten ne docs/final_results_comparison.csv")
+
+def main():
+
+    # 1. Leximi i rezultateve sintetike
+
+    synthetic = pd.read_csv(
+        DOCS_DIR / "model_comparison.csv"
+    )
+
+    synthetic_metrics = calculate_metrics(
+        synthetic["Actual Category"],
+        synthetic["Improved Prediction"]
+    )
+
+    # 2. Leximi i rezultateve publike
+
+    public_path = DOCS_DIR / "public_test_results.csv"
+
+    if not public_path.exists():
+        raise FileNotFoundError(
+            "Mungojnë rezultatet e testimit publik. "
+            "Ekzekutoni fillimisht evaluate_public_test."
+        )
+
+    public = pd.read_csv(public_path)
+
+    public_metrics = calculate_metrics(
+        public["category"],
+        public["predicted_category"]
+    )
+
+    # 3. Krahasimi i rezultateve
+
+    comparison = pd.DataFrame([
+        {
+            "Dataset": "Synthetic Test",
+            **synthetic_metrics
+        },
+        {
+            "Dataset": "Public Test",
+            **public_metrics
+        }
+    ])
+
+    # 4. Ruajtja e rezultateve
+
+    output_path = DOCS_DIR / "final_results_comparison.csv"
+
+    comparison.to_csv(
+        output_path,
+        index=False
+    )
+
+    print("\n--- KRAHASIMI I REZULTATEVE ---")
+    print(comparison.to_string(index=False))
+
+    print(f"\nRezultatet u ruajtën në {output_path}")
+
+
+if __name__ == "__main__":
+    main()
